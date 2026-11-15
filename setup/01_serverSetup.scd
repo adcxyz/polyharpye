@@ -35,5 +35,3 @@ s.options.numBuffers = max(s.options.numBuffers, 8192);
 s.options.maxNodes = max(s.options.maxNodes, 8192);
 s.options.maxSynthDefs = max(8192, s.options.maxSynthDefs);
 s.options.numWireBufs = max(1024, s.options.numWireBufs);
-
-///// if (s.serverRunning) { forkIfNeeded { MFdef(\grpListSend).value } };
