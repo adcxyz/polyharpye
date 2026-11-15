@@ -9,9 +9,8 @@ mumuth: 0-28 go to speakers
 
 */
 
-var q = PH.q;
 
-q.pos.omnibus = q.pos.omnibus ?? { Bus.audio(s, q.numResons) }; //rename to power pan??
+PH.pos.omnibus = PH.pos.omnibus ?? { Bus.audio(s, PH.numResons) }; //rename to power pan??
 
 Spec.add(\hpfreq, [20, 200, \exp]);
 Spec.add(\width, [0.2, 20, \exp]);
@@ -24,10 +23,10 @@ Server.program;
 
 /////////// Make sure we have Pa_micsAll and Pz_grid
 // on adajacent buses, so Spatio gets them together!
-Ndef(\Pa_micsAll).ar(q.numResons);
-Ndef(\Pz_grid).ar(q.numResons);
-Ndef(\Pz_mainCopy).ar(q.numSpks);
-Ndef(\Pz_mainCopy, { InFeedback.ar(0, q.numSpks) });
+Ndef(\Pa_micsAll).ar(PH.numResons);
+Ndef(\Pz_grid).ar(PH.numResons);
+Ndef(\Pz_mainCopy).ar(PH.numSpks);
+Ndef(\Pz_mainCopy, { InFeedback.ar(0, PH.numSpks) });
 
 {
 	var nextChanAfterMics = Ndef(\Pa_micsAll).index + Ndef(\Pa_micsAll).numChannels;
@@ -40,7 +39,9 @@ Ndef(\Pz_mainCopy, { InFeedback.ar(0, q.numSpks) });
 }.value;
 
 
-Ndef(\Pz_grid).parentGroup_(q.grpList[6]);
+Ndef(\Pz_grid).parentGroup_(PH.grpList[6]);
+
+Ndef('Pz_ins2Spk').fadeTime = 5;
 
 Ndef('Pz_ins2Spk', {
 
@@ -88,8 +89,8 @@ try { s.sync };
 // individual delaytimes make acoustic feedback more lively
 
 Ndef('Pz_grid', { |hpfreq = 20, amp = 1.0, limit = 0.5, driftRate = 0.1, driftdepth = 0.1|
-	var gridIns = Ndef('Pz_ins2Spk').ar; // q.numSpks
-	var gridOuts = gridIns * (q.numSpks * 2 / q.numResons * amp.lag(1.0));
+	var gridIns = Ndef('Pz_ins2Spk').ar; // PH.numSpks
+	var gridOuts = gridIns * (PH.numSpks * 2 / PH.numResons * amp.lag(1.0));
 	var maxDelay = 0.01; // 10 msec
 	var commonDelayTime;
 
@@ -115,23 +116,21 @@ Ndef('Pz_grid', { |hpfreq = 20, amp = 1.0, limit = 0.5, driftRate = 0.1, driftde
 try { s.sync };
 
 Ndef('Pz_grid').set('hpfreq', 20, 'amp', 1.0, 'width', 2.0);
-Ndef('Pz_grid').play(
-	vol: 0.5
-);
+Ndef('Pz_grid').play(vol: 0.5);
 
 try { s.sync };
 
 ///////////
 // // mono sub Ndef on SC chan 29 == hardware out 30
-// Ndef(\Pz_sub).parentGroup_(q.grpList[6]);
+// Ndef(\Pz_sub).parentGroup_(PH.grpList[6]);
 // Spec.add(\hicut, [80, 150]);
 // Spec.add(\locut, [20, 40]);
 //
 // // play out to chans
 // Ndef(\Pz_sub, {|locut =25, hicut = 120, amp = 1.0, limit = 0.99|
-// 	var ins = InFeedback.ar(q.pos.omnibus.index, q.pos.omnibus.numChannels).sum;
+// 	var ins = InFeedback.ar(PH.pos.omnibus.index, PH.pos.omnibus.numChannels).sum;
 // 	var subsnd = RLPF.ar(ins, hicut.lag(1), 0.7);
-// 	subsnd = RHPF.ar(subsnd, locut.lag(1), 0.7) * (amp * (q.numResons ** -0.5));
+// 	subsnd = RHPF.ar(subsnd, locut.lag(1), 0.7) * (amp * (PH.numResons ** -0.5));
 // 	// PeakFollower.ar(subsnd).poll;
 // 	Limiter.ar(subsnd, limit);
 // }).play(7, vol: 0);
