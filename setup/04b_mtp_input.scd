@@ -1,14 +1,13 @@
-var q = PH.q;
 
 (
 // a dict for all mtp things
-q.mtp = q.mtp ? ();
+PH.mtp = PH.mtp ? ();
 
-~mtpAmp = 1;
-~mtpRad = 0.5;
+PH.mtpAmp = 1;
+PH.mtpRad = 0.5;
 
 // make sure MTP will find its tongsengmod binary
-MTP.progpath = q.dir.poly.dirname +/+ "binaries";
+MTP.progpath = PH.dir.poly.dirname +/+ "binaries";
 
 // a synthdef to play intos the e.g. 6 micIns
 SynthDef(\noyzMicIns, { |out, amp = 0.1, pan, gate = 1, freq = 261, reso = 10|
@@ -18,7 +17,7 @@ SynthDef(\noyzMicIns, { |out, amp = 0.1, pan, gate = 1, freq = 261, reso = 10|
 
 	Out.ar(out,
 		PanAz.ar(
-			q.numMics,
+			PH.numMics,
 			((snd * (env * amp.min(100) * reso.sqrt)).softclip).sum
 			* AmpComp.kr(freq, exp: 0.2).min(2),
 			pan; // + (LFNoise2.kr(10 * amp) * Line.kr(0, 1, 1));
@@ -30,8 +29,8 @@ SynthDef(\noyzMicIns, { |out, amp = 0.1, pan, gate = 1, freq = 261, reso = 10|
 SynthDef(\noyzResons, { |out, amp = 0.0, panx, pany, panrad = 0.4,
 	gate = 1, freq = 261, reso = 10|
 	var env = EnvGen.ar(Env.asr(0.001, 1, 0.1), gate, doneAction: 2);
-	// var amps = q.pos.xy2distAmps(panx @ pany, q.pos.mics, 2)[1];
-	var amps = q.pos.xyBellDist(panx @ pany, q.pos.mics, panrad)[1];
+	// var amps = PH.pos.xy2distAmps(panx @ pany, PH.pos.mics, 2)[1];
+	var amps = PH.pos.xyBellDist(panx @ pany, PH.pos.mics, panrad)[1];
 
 	// var freq2 = (freq * (5 ** LFDNoise3.kr(ExpRand(1, 30), amp * 0.3))).clip(50, 15000);
 	// var snd = BPF.ar(GrayNoise.ar + Dust.ar(30, 20), freq2 * [1, 1.9], 1/reso);
@@ -104,7 +103,7 @@ MFdef(\MTP_draw).add(\draw, { |uv|
 	MTP.fingersDict.keysValuesDo { |key, fItem|
 		var x = width  - halfFing * fItem[0];
 		var y = height - halfFing * fItem[1];
-		var fingSize = fingerSize * fItem[2] * ~mtpRad;
+		var fingSize = fingerSize * fItem[2] * PH.mtpRad;
 
 		Pen.color = MTP.fingerCol;
 		Pen.strokeOval( Rect.aboutPoint(x@y, fingSize, fingSize));
@@ -117,7 +116,7 @@ MFdef(\MTP_draw).add(\draw, { |uv|
 		);
 	};
 
-	// q.xy.xxyys.postln.pairsDo { |panx, pany|
+	// PH.xy.xxyys.postln.pairsDo { |panx, pany|
 	// 	var x = (panx - 1 * 2 * width);
 	// 	var y = (pany- 1 * 2 * width);
 	// 	Pen.strokeOval(Rect.aboutPoint(x@y, 30, 30));
@@ -126,16 +125,16 @@ MFdef(\MTP_draw).add(\draw, { |uv|
 );
 
 ////// prepare a voicer for micIns synths:
-Ndef(\noyzMicIns).clear.ar(q.numMics);
-q.mtp.vcMic = q.mtp.vcMic ?? { NPVoicer(Ndef(\noyzMicIns)) };
-q.mtp.vcMic.prime(\noyzMicIns); // tell the voicer which synthdef
+Ndef(\noyzMicIns).clear.ar(PH.numMics);
+PH.mtp.vcMic = PH.mtp.vcMic ?? { NPVoicer(Ndef(\noyzMicIns)) };
+PH.mtp.vcMic.prime(\noyzMicIns); // tell the voicer which synthdef
 
-q.mtp.verbose = false;
+PH.mtp.verbose = false;
 
 ////// prepare another one for resons synths:
-Ndef(\noyzResons).clear.ar(q.numResons);
-q.mtp.vcRes = q.mtp.vcRes ?? { NPVoicer(Ndef(\noyzResons)) };
-q.mtp.vcRes.prime(\noyzResons); // tell the voicer which synthdef
+Ndef(\noyzResons).clear.ar(PH.numResons);
+PH.mtp.vcRes = PH.mtp.vcRes ?? { NPVoicer(Ndef(\noyzResons)) };
+PH.mtp.vcRes.prime(\noyzResons); // tell the voicer which synthdef
 
 // now set up MTP: so it can play them
 (
@@ -161,7 +160,7 @@ MTP.keydownDict[$p] = { WinBounds.showOrMake('Pdef.all') };
 
 MTP.keydownDict[$T] = { WinBounds.showOrMake('TESTS') };
 MTP.keydownDict[$C] = { Butz(\poly).run('ChordPlayer') };
-MTP.keydownDict[$k] = { Butz(\poly).run('nanoK2') };
+MTP.keydownDict[$k] = { Butz(\poly).run('nanoPH') };
 
 MTP.infoText.clear.addAll([
 	"space: play, dot: stop",
@@ -189,7 +188,7 @@ MFdef(\MTP_toFront).add(\show, {
 		0.02.wait;
 		MTP.gui.front;
 		// MTP.gui.alwaysOnTop_(true);
-		MTP.uview.bounds_(q.spatUV.absoluteBounds.moveBy(0, -46));
+		MTP.uview.bounds_(PH.spatUV.absoluteBounds.moveBy(0, -46));
 		MTP.uview.refresh;
 	}, AppClock);
 });
@@ -218,23 +217,23 @@ MFdef(\noyzMicIns).add('switch', {
 
 	// now set them
 	MTP.touchAction = {|curID, xys|
-		if (q.mtp.verbose) {
+		if (PH.mtp.verbose) {
 			"MTP noyzMicIns starts w/ curID: % xys: %. \n    ".postf(curID, xys.round(0.001));
 		};
-		q.mtp.vcMic.put(curID, [
+		PH.mtp.vcMic.put(curID, [
 			\freq, (xys[0]).linexp(0, 1, 30, 3000),
 			\reso, xys[1].linexp(0, 1, 5, 100),
-			\amp, xys[2].squared * ~mtpAmp,
+			\amp, xys[2].squared * PH.mtpAmp,
 			\pan, xys[0] * 2 - 1,
 		]);
 	};
-	MTP.untouchAction = {|curID| q.mtp.vcMic.release(curID) };
+	MTP.untouchAction = {|curID| PH.mtp.vcMic.release(curID) };
 	MTP.setAction = { |curID, xys|
 		//    "   set curID: % xys: % \n    ".postf(curID, xys.round(0.001));
-		q.mtp.vcMic.setAt(curID, *[
+		PH.mtp.vcMic.setAt(curID, *[
 			\freq, (xys[0]).linexp(0, 1, 100, 10000),
 			\reso, xys[1].linexp(0, 1, 5, 100),
-			\amp, xys[2].squared * 0.1,
+			\amp, xys[2].squared * PH.mtpAmp,
 			\pan, xys[0] * 2 - 1
 		]);
 	};
@@ -252,22 +251,22 @@ MFdef(\noyzResons).add('switch', {
 		var params = [
 			\freq, exprand(100, 3000), // (xys[0]).linexp(0, 1, 30, 3000),
 			\reso, 3, // xys[1].linexp(0, 1, 5, 100),
-			\amp, xys[2].squared * 2 * ~mtpAmp,
+			\amp, xys[2].squared * 2 * PH.mtpAmp,
 			\panx, xys[0] - 0.5 * 19 - 0.1,
 			\pany, xys[1] - 0.5 * -19 + 0.7,
-			\panrad, xys[2].linlin(0.6, 6, 0.2, 1) * ~mtpRad
+			\panrad, xys[2].linlin(0.6, 6, 0.2, 1) * PH.mtpRad
 		];
-		q.mtp.vcRes.put(curID, params);
-		if (q.mtp.verbose) {
+		PH.mtp.vcRes.put(curID, params);
+		if (PH.mtp.verbose) {
 			"MTP noyzResons starts w/ curID: % xys: %. \n    ".postf(curID, xys.round(0.001));
 			params.round(0.001).postln;
 		};
 	};
 	MTP.untouchAction = {|curID|
-		if (q.mtp.verbose) {
+		if (PH.mtp.verbose) {
 			"MTP noyzResons curID: % ends.\n".postf(curID);
 		};
-		q.mtp.vcRes.release(curID);
+		PH.mtp.vcRes.release(curID);
 	};
 	MTP.setAction = { |curID, xys|
 		var unix = xys[0], uniy = xys[1], unirad = xys[2];
@@ -278,16 +277,16 @@ MFdef(\noyzResons).add('switch', {
 		mety = (uniy - 0.5 * -19 + 0.7);
 		metrad = unirad.linlin(0.6, 6, 0.2, 1);
 
-		// matches with q.pos.mics now!
+		// matches with PH.pos.mics now!
 		// [metx, mety].round(0.01).postln;
 		params = [
-			\amp, xys[2].squared * 0.5 * ~mtpAmp,
+			\amp, xys[2].squared * 0.5 * PH.mtpAmp,
 			\panx, metx,
 			\pany, mety,
-			\panrad, metrad * ~mtpRad
+			\panrad, metrad * PH.mtpRad
 		];
-		q.mtp.vcRes.setAt(curID, *params);
-		if (q.mtp.verbose) {
+		PH.mtp.vcRes.setAt(curID, *params);
+		if (PH.mtp.verbose) {
 			"MTP curID: % set:\n".postf(curID);
 			params.round(0.001).postln;
 		};
