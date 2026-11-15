@@ -45,7 +45,7 @@ Ndef('Pz_ins2Spk').fadeTime = 5;
 
 Ndef('Pz_ins2Spk', {
 
-	var inBus = q.pos.omnibus;
+	var inBus = PH.pos.omnibus;
 	var numIns = inBus.numChannels;
 	var numSpkOuts = q.pos.spks.size;
 	var allIns = InFeedback.ar(inBus.index, numIns);
