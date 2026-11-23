@@ -164,12 +164,12 @@ MTP.keydownDict[$k] = { Butz(\poly).run('nanoPH') };
 
 MTP.infoText.clear.addAll([
 	"space: play, dot: stop",
-	"b: Butz,   c: for SCENES",
+	"b: Butz,   c: SCENES",
 	"s: spatio, g: globalXY",
 	"i: MTPMic, r: MTPRes",
 	"m: ndefmix, M: MasterFX",
 	"p: pdefall, t: tdefall",
-	"T: tests, C: ChordPlayer",
+//	"T: tests, C: ChordPlayer",
 	"k: nanoKontrol"
 ]);
 
