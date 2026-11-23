@@ -26,6 +26,10 @@ SynthDef(\saw, { arg out=0, freq=440, amp=0.1, pan=0, gate=1;
 }, [\ir]).add;
 
 /*
+(instrument: \mrid, note: 0).play;
+(instrument: \mrid, note: -24).play;
+(instrument: \mrid, note: -36, amp: 0.5).play;
+
 (instrument: \saw, note: -36).play;
 (instrument: \saw, note: -36, amp: 0.5).play;
 (instrument: \saw, note: 0).play;
