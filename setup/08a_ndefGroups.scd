@@ -85,7 +85,7 @@ PH.ndef.groups[\Perms] = [
 	Ndef('Ph_ropeTrigs'),
 	Ndef('Ph_ropePeaks'),
 	Ndef('Ph_ropeTrixReals'),
-	Ndef(\Pz_mainCopy)
+//	Ndef(\Pz_mainCopy)
 ];
 
 PH.ndef.groups[\Sounds].do(_.end(0));
