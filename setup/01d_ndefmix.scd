@@ -1,4 +1,5 @@
 ///////// make ndefmixer flexible:
+// var q = PH.q;
 q.ndef = q.ndef ? ();
 q.ndef.groups = q.ndef.groups ? ();
 q.ndef.mixspace = q.ndef.mixspace ?? { ProxySpace.new };
