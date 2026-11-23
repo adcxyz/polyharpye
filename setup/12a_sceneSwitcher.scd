@@ -22,8 +22,8 @@ MFdef(\sceneSwitch).add(\scale, { |newdict|
 
 		forkIfNeeded {
 			"new scale: ".postln;
-			~scaleSeed = newdict[\scaleSeed] ? ~scaleSeed;
-			~scaleName = newdict[\scaleName];
+			PH.scaleSeed = newdict[\scaleSeed] ? PH.scaleSeed;
+			PH.scaleName = newdict[\scaleName] ? PH.scaleName;
 			Ndef(\scale).nodeMap.set(\scale, nil);
 			Ndef(\scale).fadeTime = fadetime;
 			Ndef(\scale).rebuild;
