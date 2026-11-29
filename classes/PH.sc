@@ -21,7 +21,7 @@ PH {  // polyharpye
 	*initClass {
 		q = (
 			dir: (),
-			// init necessary dicts
+			// init necessary dicts:
 			defaults: (),
 			pos: (),    // all spatial data
 			g: (),      // all gui things
@@ -36,11 +36,16 @@ PH {  // polyharpye
 			},
 		);
 		q.dir.poly = (PH.filenameSymbol.asString.dirname.dirname +/+ "setup/");
+
+		// load defaults file first:
+		q.dir.polyDefaultsFile = "defaults.scd";
+		(q.dir.poly +/+ q.dir.polyDefaultsFile).loadPaths;
+		q.parent = q.defaults;
+
+		// prepare to load setup with PH.run:
 		q.dir.polyLoadFile = "00_loadMe.scd";
 		q.dir.polyLoadPath = q.dir.poly +/+ q.dir.polyLoadFile;
 
-		// prepare to find defaults automatically when settings are nil:
-		q.parent = q.defaults;
 	}
 
 	// redirect everything to NTMI.q:
