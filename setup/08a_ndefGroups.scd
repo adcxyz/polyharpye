@@ -54,14 +54,6 @@ PH.ndef.groups[\Sounds] = [
 	Ndef('Ph_ropesClicks'),
 	Ndef('Ph_sawAM'),
 
-	// Ndef('Ph_verb'),
-	// Ndef('Ph_perky'),
-	// Ndef('Ph_ropesSmpls'),
-	// Ndef('Ph_spiral'),
-	// Ndef('Ph_trgDelJump'),
-	// Ndef('Pz_rope2Sub2'),
-	// Ndef('Pz_rope2Sub')
-	// Ndef('testDust'),
 ];
 
 // the top8 we want on 8chan controllers:
@@ -76,16 +68,11 @@ PH.ndef.groups[\Perms] = [
 	Ndef('Pz_ins2Spk'),
 	Ndef('time16'),
 	Ndef('Pa_time16'),
-	// Ndef('Pa_spiralIn'),
-	// ProxySubmix('Pa_verbin'),
-	// Ndef('zz_gridDelay'),
 
-	Ndef('xy'),
 	Ndef('scale'),
 	Ndef('Ph_ropeTrigs'),
 	Ndef('Ph_ropePeaks'),
-	Ndef('Ph_ropeTrixReals'),
-//	Ndef(\Pz_mainCopy)
+	Ndef('Ph_ropeTrixReals')
 ];
 
 PH.ndef.groups[\Sounds].do(_.end(0));
@@ -129,18 +116,6 @@ MFdef(\wakeUp).add(\outs, {
 	};
 	s.sync;
 });
-
-
-// // default reverb mix settings, overwritten later
-// ProxySubmix('verbin').set(
-// 	'snd_Pa_micsAll', 0.03,
-// 	'snd_ropesRingz', 0.1,
-// 	'snd_tabloid', 0.03,
-// 	'snd_perky', 0.03,
-// 	'snd_sawAM', 0.03,
-// 	'snd_glassy', 0.03,
-// 	'snd_trgDelJump', 0.25,
-// );
 
 // other funcs
 // leave the oscdef always on, switch only the MFdef
