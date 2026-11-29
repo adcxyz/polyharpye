@@ -71,6 +71,8 @@ z.release;
 );
 
 (
+MTP.fingerCol = Color.grey(0, 0.5);
+
 // MTP.fingerCol = Color(1.0);
 MTP.gui.view.alpha_(0.6);
 MFdef(\MTP_draw).add(\draw, { |uv|
@@ -100,13 +102,13 @@ MFdef(\MTP_draw).add(\draw, { |uv|
 
 	Pen.width_(2 * widscale);
 	// draw finger touchpoints and info for them
+	Pen.color = MTP.fingerCol;
 	MTP.fingersDict.keysValuesDo { |key, fItem|
 		var x = width  - halfFing * fItem[0];
 		var y = height - halfFing * fItem[1];
-		var fingSize = fingerSize * fItem[2] * PH.mtpRad;
+		var fingSize = fingerSize * fItem[2] * PH.mtpRad * 1.6;
 
-		Pen.color = MTP.fingerCol;
-		Pen.strokeOval( Rect.aboutPoint(x@y, fingSize, fingSize));
+		Pen.fillOval( Rect.aboutPoint(x@y, fingSize, fingSize));
 
 		Pen.stringCenteredIn(
 			MTP.fingerStrings[key] ? key.asString,
