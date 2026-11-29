@@ -45,6 +45,9 @@ MFdef('drawSpat').add(\drawGroups, { |uv|
 	var cols = PH.pos.colors;
 	var spati = PH.spat;
 
+
+	try { PH.micLevels = ProxyMeter.all.pm_Pa_micIns.ampVals[2] };
+
 	////// dynamic size -but views are not scaling!
 	// "PH.spatUV selectedGroupIndices: %\n\n".postf(PH.pos.selectedGroupIndices);
 	PH.pos.selectedGroupIndices.do { |i|
@@ -80,7 +83,7 @@ MFdef('drawSpat').add(\drawGroups, { |uv|
 	PH.xy.xxyys.clump(3).do { |xys, i|
 		var center = (xys.keep(2) + [1, 1] * PH.pos.spatScaler).asPoint;
 		var width = xys[2] * PH.pos.spatScaler * 0.3;
-		var levelrad = width * PH.micLevels.sqrt[i];
+		var levelrad = width * PH.micLevels[i].sqrt.min(2);
 		var rect = Rect.aboutPoint(center, width, width);
 		var levelrect = Rect.aboutPoint(center, levelrad, levelrad);
 		Pen.fillColor_(Color.grey(1, 0.4));
@@ -254,8 +257,9 @@ WinBounds.addMake(\spatio, {
 	};
 	// speaker views:
 	spat.ampViews.drop(PH.numResons).do { |av, i|
+		var name = PH.pos.spks[i][2] ?? { "Sp" ++ (i + 1) };
 		av.bounds_(av.bounds.extent_(extentSpks));
-		av.string_("Sp" ++ (i + 1))
+		av.string_(name)
 		.stringColor_(stringColSpks).font_(midFont);
 		// transparent for nets drawing
 		av.background_(Color.grey(0, 0.2));
