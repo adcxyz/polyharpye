@@ -1,5 +1,36 @@
 /*
 omnibus plays the omnibus out to the existing speakers.
+
+ServerTree.objects;
+Server.program;
+
+---
+Ndef('Pa_micIns')  - 6, real microphone inputs ...
+Ndef('noyzMicIns') - 6 multitouch inputs ...
+Ndef('noyzResons') - 46 multitouch inputs ...
+
+are panned to all the virtual mic inputs:
+Ndef(\Pa_micsAll) - the panned virtual mics
+-- also has simulated pluck/rub sounds
+---
+
+
+Resonator Ndefs (Sitar, tabloid ...)
+PH.ndef.groups[\Sounds]
+
+- have a subset of active channels
+- Ndef(\Ph_sitar1).getHalo.myNet
+- listen to their subset of channels from Ndef(\Pa_micsAll)
+- playN onto PH.pos.omnibus, only their active channels
+----
+
+PH.pos.omnibus is the bus all resonators play to
+Pz_ins2Spk reads from omnibus and mixes down to PH.numSpks
+Pz_grid conditions output with filter and anti-feedback delay
+
+
+Ndef(\Pz_mainCopy) ?
+
 */
 
 /*
@@ -9,7 +40,7 @@ mumuth: 0-28 go to speakers
 
 */
 
-
+// the bus for all the resons
 PH.pos.omnibus = PH.pos.omnibus ?? { Bus.audio(s, PH.numResons) }; //rename to power pan??
 
 Spec.add(\hpfreq, [20, 200, \exp]);
@@ -18,15 +49,17 @@ Spec.add(\width, [0.2, 20, \exp]);
 Spec.add(\driftRate, [0.03, 3, \exp]);
 Spec.add(\driftdepth, [0, 1, \amp]);
 
-ServerTree.objects;
-Server.program;
+/////////// Make sure we make Pa_micsAll and Pz_grid
+// on adjacent buses, so Spatio can get them together!
 
-/////////// Make sure we have Pa_micsAll and Pz_grid
-// on adajacent buses, so Spatio gets them together!
+// this is for the virtual mics playing into one reson each:
 Ndef(\Pa_micsAll).ar(PH.numResons);
-Ndef(\Pz_grid).ar(PH.numResons);
-Ndef(\Pz_mainCopy).ar(PH.numSpks);
-Ndef(\Pz_mainCopy, { InFeedback.ar(0, PH.numSpks) });
+// this is for the speakers, conditioned w hipass and mini-delay
+Ndef(\Pz_grid).ar(PH.numSpks);
+
+// // ???
+// Ndef(\Pz_mainCopy).ar(PH.numSpks);
+// Ndef(\Pz_mainCopy, { InFeedback.ar(0, PH.numSpks) });
 
 {
 	var nextChanAfterMics = Ndef(\Pa_micsAll).index + Ndef(\Pa_micsAll).numChannels;
@@ -34,34 +67,36 @@ Ndef(\Pz_mainCopy, { InFeedback.ar(0, PH.numSpks) });
 	if (nextChanAfterMics != firstChanOfGrid) {
 		"*** SpatioScope will not show correctly".warn;
 	} {
-		"OK, SpatioScope channels adjacent".postln;
+		"PH: OK, SpatioScope channels adjacent".postln;
 	};
 }.value;
 
-
+////
 Ndef(\Pz_grid).parentGroup_(PH.grpList[6]);
 
 Ndef('Pz_ins2Spk').fadeTime = 5;
 
+// mix omnibus, i.e. all reson chans, down to the speakers
 Ndef('Pz_ins2Spk', {
 
 	var inBus = PH.pos.omnibus;
 	var numIns = inBus.numChannels;
-	var numSpkOuts = q.pos.spks.size;
+	var numSpkOuts = PH.pos.spks.size;
 	var allIns = InFeedback.ar(inBus.index, numIns);
 
-	// works for caeiros, not generally:
+	// works for caeiros and any rings, not generally:
 	// pan every reson chan to speaker ring by angle
-	if (q.numSpks > 2) {
+	if (PH.numSpks > 2) {
+		"PH: mixing to ring of %\n".postf(PH.numSpks);
 		allIns.sum { |chan, i|
-			var angle = q.pos.mics[i].theta;
-			PanAz.ar(q.numSpks, chan, angle / pi)
+			var angle = PH.pos.mics[i].theta;
+			PanAz.ar(PH.numSpks, chan, angle / pi)
 		};
 	} {
-		"stereo".postln;
+		"PH: mixing to stereo".postln;
 		// stereo: just use Pan2 with pos-x to +-1
 		allIns.sum { |chan, i|
-			var panpos = q.pos.mics[i].x * 0.125;
+			var panpos = PH.pos.mics[i].x * 0.125;
 			Pan2.ar(chan, panpos)
 		};
 	};
@@ -80,23 +115,30 @@ Ndef('Pz_ins2Spk', {
 	// 	sum;
 	// };
 
+	////// custom ones should go here,
+	////// e.g. to NTSS: mix to nearest on map
+
 });
 
 try { s.sync };
 
-// delaytime drift on outputs shifts acoustic feedback
+
+// very small delaytime drift on outputs shifts acoustic feedback
 // common delaytime for all chans keeps panning image,
 // individual delaytimes make acoustic feedback more lively
+// lowcut for safety only
 
-Ndef('Pz_grid', { |hpfreq = 20, amp = 1.0, limit = 0.5, driftRate = 0.1, driftdepth = 0.1|
+Ndef('Pz_grid').addSpec(\gain, [0, 4, \amp]);
+
+Ndef('Pz_grid', { |hpfreq = 20, gain = 1.0, limit = 0.5, driftRate = 0.1, driftdepth = 0.1|
 	var gridIns = Ndef('Pz_ins2Spk').ar; // PH.numSpks
-	var gridOuts = gridIns * (PH.numSpks * 2 / PH.numResons * amp.lag(1.0));
+	var gridOuts = gridIns * ((PH.numSpks.max(8) / PH.numResons).sqrt * gain.lag(1.0));
 	var maxDelay = 0.01; // 10 msec
 	var commonDelayTime;
 
 	gridOuts = RHPF.ar(gridOuts, hpfreq.lag(1), 0.7);
-	// gridOuts = Lim-iter.ar(gridOuts, limit, 0.005);
-	gridOuts = (gridOuts).tanh;
+	// gridOuts = Limiter.ar(gridOuts, limit, 0.005);
+	// gridOuts = (gridOuts).tanh;
 
 	//// antifeedback phase shift -
 	driftRate = driftRate.lag(1);
@@ -115,7 +157,7 @@ Ndef('Pz_grid', { |hpfreq = 20, amp = 1.0, limit = 0.5, driftRate = 0.1, driftde
 });
 try { s.sync };
 
-Ndef('Pz_grid').set('hpfreq', 20, 'amp', 1.0, 'width', 2.0);
+Ndef('Pz_grid').set('hpfreq', 20, 'amp', 1.0);
 Ndef('Pz_grid').play(vol: 0.5);
 
 try { s.sync };
