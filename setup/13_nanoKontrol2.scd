@@ -95,7 +95,7 @@ MKtl(\nanoPH).elAt(\tr, \cycle).action = { |bt|
 
 
 // top 8 sounds to toggle directly:
-PH.ndef.groups.top8.do { |ndf, i|
+PH.ndef.top8.do { |ndf, i|
 	var ndefname = ndf.key.asString.drop(3).keep(4);
 	// slider softsets vol and pauses when 0
 	MKtl(\nanoPH).elAt(\sl, i).elemDesc.label = ndefname ++ " vol";
@@ -156,6 +156,6 @@ MKtl('nanoPH').elAt(\kn, 6).action = { |kn|
 MKtl('nanoPH').elAt(\sl, 7).elemDesc.label = "poly Vol";
 MKtl('nanoPH').elAt(\sl, 7).action = { |el|
 	"poly Vol: ".post;
-	Ndef(\Pz_ins2Spk).vol_(el.value.squared.postln);
+	Ndef(\Pz_grid).vol_(el.value.squared.postln);
 };
 
