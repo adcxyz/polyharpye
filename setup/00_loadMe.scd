@@ -1,44 +1,32 @@
-var q = PH.q;
 
 "*** Polyharpye loadMe file.\n".postln;
 
-// global storage
-q.dir = q.dir ? ();
-q.dir.poly = thisProcess.nowExecutingPath.dirname;
+Ndef.defaultReshaping = nil;
 
 Task({
+	var t0 = Main.elapsedTime;
+
 	0.1.wait;
-	LoadMe.start;
+	LoadMe.start; // if not already running
 
 	////////////////////////////////////////////////////////////
 	"***** GLOBAL SETUP things first: ******".postln;
 
-	// could already be set in startup file:
-	q.numMics = q.numMics ? 6;
-	q.numSpks = q.numSpks ? 2;
-	q.randSeed = q.randSeed ? 666;
-
-	q.numResons = q.numResons ? 46; // same as numNotes, numPseudoMics
-	q.lastReson = q.numResons - 1;
-
-	Ndef.defaultReshaping = nil;
-
 	// these are for the proxymixer?
-	q.ndefGroups = q.ndefGroups ? ();
+	PH.ndefGroups = PH.ndefGroups ? ();
 
 	////// soft check for present quarks
 	LoadMe("007_checkQuarks.scd");
 
 	// the number of the beast
-	thisThread.randSeed = q.randSeed;
+	thisThread.randSeed = PH.randSeed;
 
 	if (s.serverRunning.not) {
 		LoadMe("01_serverSetup.scd");
-		// Server.scsynth;
 		"*** server uses %.\n".postf(Server.program.basename);
 	};
 
-	"*** q.numMics: %\n".postf(q.numMics);
+	"*** PH.numMics: %\n".postf(PH.numMics);
 
 	// copied from NTMI a long time ago;
 	// better load current version from there
@@ -51,22 +39,28 @@ Task({
 
 	////// SET SPEAKER POSITIONS - must be one of:
 	// [ 'head', 'caeiros', 'aula', 'mumuth', 'tuBig'  ]
-	q.pos.aula = q.pos.aula * 0.8;
-	q.pos.caeiros = q.pos.caeiros * 2;
-	q.pos.spks = q.pos.tuBig * 2;
-	q.pos.head = q.pos.head * 2;
+	// rescale for spatio - here or better in positions file
+	PH.pos.aula = PH.pos.aula * 0.8;
+	PH.pos.caeiros = PH.pos.caeiros * 2;
+	PH.pos.spks = PH.pos.tuBig * 2;
+	PH.pos.head = PH.pos.head * 4;
+
+	// add custom positions in this func:
+	PH.postPos;
 
 	PH.spksName = PH.spksName ? \head;
-	q.pos.spks = q.pos[PH.spksName];
+	PH.pos.spks = PH.pos[PH.spksName];
 
-	////// supernova: set max numOutputBusChannels correctly per interface.
-	q.pos.spks = q.pos.spks.keep(s.options.numOutputBusChannels);
-	q.numSpks = q.pos.spks.size;
-	"PH.spksName: %, numSpks: %.\n".postf(PH.spksName, q.numSpks);
+	////// with supernova, we have to set max numOutputBusChannels correctly per interface.
 
+	if (Server.program.basename == "supernova") {
+		PH.pos.spks = PH.pos.spks.keep(s.options.numOutputBusChannels);
+		PH.numSpks = PH.pos.spks.size;
+	};
+	"PH.spksName: %, numSpks: %.\n".postf(PH.spksName, PH.numSpks);
 
 	if (s.serverRunning.not) {
-		"booting server ...\n\n".postln;
+		"PH: booting server ...\n\n".postln;
 		// s.quit;
 		// unixCmd("killall scsynth supernova".postcs);
 		// 1.wait;
@@ -80,33 +74,32 @@ Task({
 
 	// load full setup when booted:
 	s.doWhenBooted {
-		var t0 = Main.elapsedTime;
 		if (s.serverRunning.not) {
 			"\n... server booted after % seconds.\n"
-			"Starting Setup:\n\n".postf(t0 - q.startedTime);
+			"Starting Setup:\n\n".postf(t0 - PH.startedTime);
 		};
 
 		// wait for server interface to finish
 		0.1.wait;
 
-		PH.pos.omnibus = Bus.audio(s, q.numResons);
+		PH.pos.omnibus = Bus.audio(s, PH.numResons);
 
 		// set a latency for loading only
 		s.latency = 0.1;
 		s.sync; 0.1.wait;
 
 		// make 8 parallel groups for ins, processing chains, outs
-		q.grp = q.grp ? ();
-		q.grpList = 8.collect { ParGroup.basicNew(s, s.nextPermNodeID) };
+		PH.grp = PH.grp ? ();
+		PH.grpList = 8.collect { ParGroup.basicNew(s, s.nextPermNodeID) };
 
 		MFdef(\grpListSend).add(\send, {
 			s.sync;
-			q.grpList.do { |grp|
+			PH.grpList.do { |grp|
 				s.sendMsg(*grp.newMsg(s, \addToTail));
 			};
 			s.sync;
-			q.grpList.do(_.isPlaying_(true));
-			"*** q.grpList sent. ***".postln;
+			PH.grpList.do(_.isPlaying_(true));
+			"*** PH.grpList sent. ***".postln;
 		});
 		// do it once
 		MFdef(\grpListSend).value;
@@ -115,7 +108,7 @@ Task({
 		ServerTree.add( MFdef(\grpListSend), s);
 
 
-		(q.dir.poly +/+ "02*.scd").pathMatch.collect(_.basename);
+		(PH.dir.poly +/+ "02*.scd").pathMatch.collect(_.basename);
 
 		LoadMe("02a_chords.scd");
 		LoadMe("02b_explore_chords.scd");
@@ -125,6 +118,8 @@ Task({
 
 		LoadMe("03_omnibus.scd");
 		LoadMe("04_micsAll.scd");
+
+		ProxyMeter(Ndef(\Pa_micIns));
 
 		Platform.case(
 			// MultiTouchPad only runs on macOS, so we load MTP patch:
@@ -142,7 +137,7 @@ Task({
 		s.sync; 0.1.wait;
 
 		// all sounds are up one level:
-		LoadMe("07_snds/07*.scd", q.dir.poly.dirname);
+		LoadMe("07_snds/07*.scd", PH.dir.poly.dirname);
 		"... snds loaded. \n\n".postln;
 
 		s.sync; 0.2.wait;
@@ -180,16 +175,17 @@ Task({
 		LoadMe("16_cleanupLayout.scd");
 
 		// // sitar, tabla, tringulz
-		q.scenes.buts[0].doAction;
+		PH.scenes.buts[0].doAction;
 
 
-		"*** GETS HERE???".postln;
+		// "*** GETS HERE???".postln;
 
 		s.sync; 0.1.wait;
 
 		Butz.run(\poly).showButs;
 
-		Ndef(\Pz_grid).play(vol: 0.25, fadeTime: 3);
+		Ndef(\Pz_grid).play(vol: 0.5, fadeTime: 3);
+		// Ndef('Pz_ins2Spk').play(vol: 0.5, fadeTime: 3);
 
 		// fast response for MTP
 		s.latency = PH.latency ? 0.06;
@@ -203,14 +199,15 @@ Task({
 
 		defer {
 			Window.find("PRESETS").close;
-			try { q.mixer.switchSize(2) };
+			try { PH.mixer.switchSize(2) };
 			MFdef(\showScaleNotes).value;
 		};
 
 
+
 		"\n*** Polyharpye: SETUP DONE in % seconds.\n\n"
 		.postf((Main.elapsedTime - t0).round(0.001));
-		LoadMe.end;
+		// LoadMe.end;
 
 	};
 
