@@ -35,7 +35,7 @@ PH.pos.showIndices = { |qpos, indices, col, colOff|
 	nil
 };
 
-PH.micLevels = 0.1.dup(Ndef(\Pa_micIns).numChannels);
+PH.micLevels = PH.micLevels ?? { 0.1.dup(Ndef(\Pa_micIns).numChannels) };
 
 (
 // PH.spatUV.drawFunc = ...
@@ -45,8 +45,14 @@ MFdef('drawSpat').add(\drawGroups, { |uv|
 	var cols = PH.pos.colors;
 	var spati = PH.spat;
 
-
-	try { PH.micLevels = ProxyMeter.all.pm_Pa_micIns.ampVals[2] };
+	var micMeter = ProxyMeter.all.pm_Pa_micIns;
+	var currMicLevels;
+	if (micMeter.notNil) {
+		currMicLevels = micMeter.ampVals[2];
+		if (currMicLevels.notNil) {
+			PH.micLevels = currMicLevels;
+		};
+	};
 
 	////// dynamic size -but views are not scaling!
 	// "PH.spatUV selectedGroupIndices: %\n\n".postf(PH.pos.selectedGroupIndices);
