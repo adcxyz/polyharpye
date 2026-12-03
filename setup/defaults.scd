@@ -2,20 +2,35 @@
 /*
 PH can be configured by setting named values before starting:
 
-PH.numInsMic = 6;
-PH.numInsHex = 3;
-PH.numInsAir = 1;
+PH.defaults.mics.setup = [
+	(name: \micAir, ins: [0]),
+	(name: \micPoly, ins: [1, 2, 3]),
+	(name: \micSing, ins: [4, 5, 6, 7, 8, 9])
+];
 
-PH.numMics = 10;
-PH.numResons = 65;
+PH.reboot
+PH.reboot = true;
+
+PH.server
+PH.s
 
 PH.run;
-
 */
 
 PH.defaults.putAll((
 	numSpks: 2,
 	numMics: 4,
 	numResons: 46,
-	randSeed: 666
+	randSeed: 666,
+	reboot: false,
+	// prepare for separate server:
+	server: s,
+	s: { PH.server }
 ));
+
+PH.defaults.mics = ();
+
+PH.defaults.mics.setup = [
+	(name: \micAir, ins: [0]),
+	(name: \micPoly, ins: [1, 2, 3]),
+];
