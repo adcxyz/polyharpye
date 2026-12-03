@@ -37,7 +37,7 @@ q.chords.base = 60;
 q.chords.curr = q.chords.chords.gmspiral2;
 
 // post all available chords:
-"*** all available q.chords.chords: \n%\n\n".postf(q.chords.chords.keys(SortedList).cs);
+"*** all available PH.chords.chords: \n%\n\n".postf(PH.chords.chords.skeys.cs);
 
 // play its notes from a KeyPlayer
 // 46 fits exactly!

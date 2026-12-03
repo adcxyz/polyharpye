@@ -49,20 +49,19 @@ Task({
 
 	// load full setup when booted:
 	s.doWhenBooted {
-		if (s.serverRunning.not) {
-			"\n... server booted after % seconds.\n"
-			"Starting Setup:\n\n".postf(t0 - PH.startedTime);
-		};
 
 		// wait for server interface to finish
 		0.1.wait;
 
 		PH.pos.omnibus = Bus.audio(s, PH.numResons);
+		PH.pos.insbus = Bus.audio(s, PH.numMics);
 
 		// set a latency for loading only
 		s.latency = 0.1;
 		s.sync; 0.1.wait;
 
+		//////
+		/// parallel groups are only for supernova - to be tested
 		// make 8 parallel groups for ins, processing chains, outs
 		PH.grp = PH.grp ? ();
 		PH.grpList = 8.collect { ParGroup.basicNew(s, s.nextPermNodeID) };
@@ -81,9 +80,7 @@ Task({
 
 		// and always remake them on boot, cmdPeriod etc
 		ServerTree.add( MFdef(\grpListSend), s);
-
-
-		(PH.dir.poly +/+ "02*.scd").pathMatch.collect(_.basename);
+		///////
 
 		LoadMe("02a_chords.scd");
 		LoadMe("02b_explore_chords.scd");
