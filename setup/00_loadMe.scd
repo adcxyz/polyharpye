@@ -21,21 +21,12 @@ Task({
 	// the number of the beast
 	thisThread.randSeed = PH.randSeed;
 
-	if (s.serverRunning.not) {
-		LoadMe("01_serverSetup.scd");
-		"*** server uses %.\n".postf(Server.program.basename);
-	};
-
-	"*** PH.numMics: %\n".postf(PH.numMics);
-
 	// copied from NTMI a long time ago;
 	// better load current version from there
 	LoadMe("allFX.scd");
 
 	LoadMe("01a_synthdefs.scd");
 	LoadMe("01b_positions.scd");
-	LoadMe("01c_butz.scd");
-	LoadMe("01d_ndefmix.scd");
 
 	////// SET SPEAKER POSITIONS - must be one of:
 	// [ 'head', 'caeiros', 'aula', 'mumuth', 'tuBig'  ]
@@ -51,26 +42,10 @@ Task({
 	PH.spksName = PH.spksName ? \head;
 	PH.pos.spks = PH.pos[PH.spksName];
 
-	////// with supernova, we have to set max numOutputBusChannels correctly per interface.
+	LoadMe("01c_butz.scd");
+	LoadMe("01d_ndefmix.scd");
 
-	if (Server.program.basename == "supernova") {
-		PH.pos.spks = PH.pos.spks.keep(s.options.numOutputBusChannels);
-		PH.numSpks = PH.pos.spks.size;
-	};
-	"PH.spksName: %, numSpks: %.\n".postf(PH.spksName, PH.numSpks);
-
-	if (s.serverRunning.not) {
-		"PH: booting server ...\n\n".postln;
-		// s.quit;
-		// unixCmd("killall scsynth supernova".postcs);
-		// 1.wait;
-		s.boot;
-		fork ({
-			while { s.serverRunning.not } { ".".postln; 1.wait }
-		}, AppClock);
-	} {
-		"server already running, not booting ...\n\n".postln;
-	};
+	LoadMe("01e_serverReboot.scd");
 
 	// load full setup when booted:
 	s.doWhenBooted {
@@ -141,8 +116,6 @@ Task({
 		"... snds loaded. \n\n".postln;
 
 		s.sync; 0.2.wait;
-
-
 
 		LoadMe("08a_ndefGroups.scd");
 		s.sync; 0.1.wait;
