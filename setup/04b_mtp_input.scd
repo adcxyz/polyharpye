@@ -9,7 +9,7 @@ PH.mtpRad = 0.5;
 // make sure MTP will find its tongsengmod binary
 MTP.progpath = PH.dir.poly.dirname +/+ "binaries";
 
-// a synthdef to play intos the e.g. 6 micIns
+// a synthdef to play GrayNoise and Dust into the micIns
 SynthDef(\noyzMicIns, { |out, amp = 0.1, pan, gate = 1, freq = 261, reso = 10|
 	var freq2 = (freq * (5 ** LFDNoise3.kr(ExpRand(1, 30), amp * 0.3))).clip(50, 15000);
 	var snd = BPF.ar(GrayNoise.ar + Dust.ar(30, 20), freq2 * [1, 1.9], 1/reso);
@@ -20,7 +20,7 @@ SynthDef(\noyzMicIns, { |out, amp = 0.1, pan, gate = 1, freq = 261, reso = 10|
 			PH.numMics,
 			((snd * (env * amp.min(100) * reso.sqrt)).softclip).sum
 			* AmpComp.kr(freq, exp: 0.2).min(2),
-			pan; // + (LFNoise2.kr(10 * amp) * Line.kr(0, 1, 1));
+			pan // + (LFNoise2.kr(10 * amp) * Line.kr(0, 1, 1));
 		)
 	);
 }).add;
@@ -46,12 +46,10 @@ SynthDef(\noyzResons, { |out, amp = 0.0, panx, pany, panrad = 0.4,
 /*    // tests for the synthdefs
 
 z = Synth(\noyzMicIns, [\freq, exprand(300, 5000), \pan, 1.0.rand2].postln);
-
-z = Synth(\noyzMicIns, [\freq, exprand(300, 5000), \pan, 1.0.rand2].postln);
 z.release;
 
 z = Synth(\noyzResons, [
-\freq, exprand(300, 5000), \panx, 1.0.rand2, \pany, 1.0.rand2, ].postln);
+\freq, exprand(300, 5000), \panx, 5.0.rand2, \pany, 5.0.rand2, \amp, 0.25].postln);
 z.release;
 
 
@@ -61,8 +59,8 @@ Ndef(\Pa_micsMax).scope
 /*
 z = Synth(\noyzResons, [
 	\freq, exprand(300, 5000),
-	\panx, 1.0.rand2,
-	\pany, 1.0.rand2,
+	\panx, 5.0.rand2,
+	\pany, 5.0.rand2,
 	\amp, 0.2
 ].postln);
 z.set(\panx, 5);
@@ -118,6 +116,7 @@ MFdef(\MTP_draw).add(\draw, { |uv|
 		);
 	};
 
+	////// add drifting xys to MTP window?
 	// PH.xy.xxyys.postln.pairsDo { |panx, pany|
 	// 	var x = (panx - 1 * 2 * width);
 	// 	var y = (pany- 1 * 2 * width);
@@ -133,7 +132,7 @@ PH.mtp.vcMic.prime(\noyzMicIns); // tell the voicer which synthdef
 
 PH.mtp.verbose = false;
 
-////// prepare another one for resons synths:
+////// prepare another voicer for resons synths:
 Ndef(\noyzResons).clear.ar(PH.numResons);
 PH.mtp.vcRes = PH.mtp.vcRes ?? { NPVoicer(Ndef(\noyzResons)) };
 PH.mtp.vcRes.prime(\noyzResons); // tell the voicer which synthdef
@@ -251,8 +250,8 @@ MFdef(\noyzResons).add('switch', {
 	// now set them
 	MTP.touchAction = {|curID, xys|
 		var params = [
-			\freq, exprand(100, 3000), // (xys[0]).linexp(0, 1, 30, 3000),
-			\reso, 3, // xys[1].linexp(0, 1, 5, 100),
+			\freq, exprand(100, 3000),
+			\reso, 3,
 			\amp, xys[2].squared * 2 * PH.mtpAmp,
 			\panx, xys[0] - 0.5 * 19 - 0.1,
 			\pany, xys[1] - 0.5 * -19 + 0.7,

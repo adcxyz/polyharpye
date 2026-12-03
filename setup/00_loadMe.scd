@@ -94,7 +94,7 @@ Task({
 		ProxyMeter(Ndef(\Pa_micIns));
 
 		Platform.case(
-			// MultiTouchPad only runs on macOS, so we load MTP patch:
+			// MultiTouchPad only runs on macOS, so we only load MTP patch on macOS:
 			\osx, { LoadMe("04b_mtp_input.scd") }, {
 				// load single mousexy on window instead?
 				"MultiTouchPad - cannot run on %.".postf(thisProcess.platform.name)
