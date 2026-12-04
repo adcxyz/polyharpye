@@ -2,7 +2,7 @@
 Spec.add(\tempo, [0.25, 8, \exp]);
 
 Ndef(\time16, { |tempo = 1|
-	Impulse.ar(tempo * ((1..16) * 0.5), { -0.001.rand } );
+	Impulse.ar(tempo * ((1..16)), { -0.01.rand } );
 });
 try { s.sync };
 /*

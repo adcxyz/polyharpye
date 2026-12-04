@@ -4,7 +4,7 @@ Ndef(\Ph_triangul).clear.clearHalo.ar(PH.numResons);
 Ndef(\Ph_triangul).parentGroup_(PH.grpList[2]);
 Ndef(\Ph_triangul).fadeTime = 2;
 
-Ndef(\Ph_triangul).addSpec(\maxring, [0.0625, 16, \exp]);
+Ndef(\Ph_triangul).addSpec(\maxring, [1, 16, \exp]);
 
 MFdef(\ndef_setNet).value(Ndef(\Ph_triangul), 2);
 
@@ -42,7 +42,7 @@ Ndef(\Ph_triangul, { |maxring = 16|
 
 		snd = DynKlank.ar(`[
 			freqs,
-			([1, 1, -1, -1 ] * 0.01).wrapExtend(freqs.size),
+			([1, 1, -1, -1 ] * 0.03).wrapExtend(freqs.size),
 			decays
 			],
 			noize*env + RHPF.ar(snd, 85.midicps)

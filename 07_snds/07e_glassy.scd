@@ -15,7 +15,7 @@ Ndef(\Ph_glassy).addSpec(\micMod, [0, 1]);
 Ndef(\Ph_glassy).addSpec(\transpose, [-24, 24,\lin, 0.01]);
 
 
-Ndef(\Ph_glassy, { |modDepth = 0.003, modRate = 6, micMod = 0.2, transpose = 0|
+Ndef(\Ph_glassy, { |modDepth = 0.003, modRate = 6, micMod = 0.2, transpose = 0, fb = 0.3|
 	var thisNdef = Ndef(\Ph_glassy);
 	var netNames = thisNdef.getHalo(\myNetNames);
 	var indices = thisNdef.getHalo(\myNet);
@@ -45,7 +45,7 @@ Ndef(\Ph_glassy, { |modDepth = 0.003, modRate = 6, micMod = 0.2, transpose = 0|
 	var ampcomps = AmpComp.kr(freqs);
 
 	(
-		SinOsc.ar(freqs)
+		SinOscFB.ar(freqs, fb)
 		* (1 + (micModSigs * (micMod * 2)))
 		* (ropeamps * 5 * ampcomps)
 	)

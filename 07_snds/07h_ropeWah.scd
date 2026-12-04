@@ -28,9 +28,10 @@ Ndef(\Ph_ropeWah, { |amp=1, attT= 0.02, dcyT= 0.5, freqLo= 2000, freqHi = 150, r
 
 	var peax = Ndef(\Ph_ropeTrigs).kr()[indices].lag2ud(attT,dcyT);
 	var noiz = PinkNoise.ar * peax;
+	var delaytimes = 1/pitches.midicps;
 	Limiter.ar(
 		RHPF.ar(
-			inSounds + noiz * amp,
+			CombL.ar(inSounds + noiz * amp, 0.1, delaytimes, delaytimes * 13),
 			peax.linexp(0, 0.6, freqLo, freqHi, \inMin).clip(50, 12000),
 			rq
 		).tanh

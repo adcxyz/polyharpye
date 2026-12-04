@@ -19,8 +19,8 @@ Ndef('Ph_sitar1').addSpec('pmod', [ 0, 4, \amp]);
 
 ///// simple favorite
 Ndef(\Ph_sitar1, { |amp = 0.5, transpose = -12,
-	decaytime = 8, decaycomp = 0.5, rq = 0.34,
-	pmod = 0.5|
+	decaytime = 8, decaycomp = 0.5, rq = 0.5,
+	pmod = 0.2|
 	var thisNdef = Ndef(\Ph_sitar1);
 	var netNames = thisNdef.getHalo(\myNetNames);
 	var indices = thisNdef.getHalo(\myNet);
@@ -38,13 +38,13 @@ Ndef(\Ph_sitar1, { |amp = 0.5, transpose = -12,
 	// filterfreqs should go with freqs maybe
 	var ffreq = (60 + transpose).midicps;
 
-	var slotick = amps.lag2ud(0.3, 4);
+	var slotick = amps.lag2ud(0.1, 4);
 	// var slotick = tick.abs.lag2ud(0.3, 4);
 	var pick = tick * (WhiteNoise.ar(2) + PinkNoise.ar(0.3) + 0.2); // orig
 	// too flat, too little direct influence
 	// var pick = tick * 0.2 + (WhiteNoise.ar(1) + PinkNoise.ar(0.3) * amps);
 	var penv = LFDNoise0.kr(8 ! numRopes,
-		slotick.lag(0.4) * 0.05 * pmod, 1).lag(0.1);
+		slotick.lag(0.4) * 0.02 * pmod, 1).lag(0.1);
 	var snd = CombL.ar(
 		LeakDC.ar(pick, 0.9995),
 		0.03, 1/freqs * penv,
